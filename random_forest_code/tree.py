@@ -19,18 +19,11 @@ def entropy_term(prob):
     return -prob * math.log2(prob)
 
 def calc_entropy(data):
-    neg_class_counter = 0.0
-    pos_class_counter = 0.0
-    for row in data:
-        if int(row[-1]) == 1:
-            pos_class_counter += 1
-        elif int(row[-1]) == 0:
-            neg_class_counter += 1
-
-    prob_pos_class = pos_class_counter / len(data)
-    prob_neg_class = neg_class_counter / len(data)
-
-    return (entropy_term(prob_pos_class) + entropy_term(prob_neg_class))
+    if len(data) == 0:
+        return 0.0
+    counts = Counter(row[-1] for row in data)
+    n = len(data)
+    return sum(entropy_term(c / n) for c in counts.values())
 
 def calc_infogain(data, child_subsets):
     if len(data) == 0:

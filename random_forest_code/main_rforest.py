@@ -159,16 +159,16 @@ def load_csv(filename, label_map=None):
 
 
 if __name__ == "__main__":
-    # Hand-Written Digits Dataset (64 numerical pixel attributes, 10 classes)
-    # from sklearn import datasets
-    # digits = datasets.load_digits(return_X_y=True)
-    # digits_x, digits_y = digits
-    # digits_attributes = [f"pixel{i}_num" for i in range(64)]
-    # digits_header = digits_attributes + ["label"]
-    # digits_data = [[float(v) for v in x] + [float(y)] for x, y in zip(digits_x, digits_y)]
-    # run_experiment("Digits Dataset", digits_header, digits_data, digits_attributes, set(digits_attributes))
+    #Hand-Written Digits Dataset
+    from sklearn import datasets
+    digits = datasets.load_digits(return_X_y=True)
+    digits_x, digits_y = digits
+    digits_attributes = [f"pixel{i}_num" for i in range(64)]
+    digits_header = digits_attributes + ["label"]
+    digits_data = [[float(v) for v in x] + [float(y)] for x, y in zip(digits_x, digits_y)]
+    run_experiment("Digits Dataset", digits_header, digits_data, digits_attributes, set(digits_attributes))
 
-    run_experiment("Parkinsons Dataset", *load_csv("parkinsons.csv"))
+    #run_experiment("Parkinsons Dataset", *load_csv("parkinsons.csv"))
 
     #run_experiment("Rice Dataset", *load_csv("rice.csv", label_map={"Cammeo": 0, "Osmancik": 1}))
 
