@@ -6,7 +6,7 @@ from collections import defaultdict
 from pathlib import Path
 from random_forest import train_random_forest, predict_forest
 import matplotlib.pyplot as plt
-from sklearn import datasets, metrics, svm
+from sklearn import datasets
 from sklearn.model_selection import train_test_split
 
 BASE_DIR = Path(__file__).resolve().parent.parent

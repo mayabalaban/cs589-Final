@@ -1,6 +1,4 @@
 from sklearn.utils import shuffle
-from sklearn.model_selection import train_test_split
-from sklearn.metrics.pairwise import euclidean_distances
 import math, statistics
 import numpy as np
 import matplotlib.pyplot as plt
@@ -31,7 +29,7 @@ def knn_cross_validation(test_data, attr):
     data_shuffle = shuffle(test_data)
     X = data_shuffle.iloc[: , 0: attr]
     y = data_shuffle.iloc[: , attr]
-    y = pd.Series(pd.factorize(y)[0], index=y.index)
+    y = pd.Series(pd.factorize(y, sort=True)[0], index=y.index)
     skf = StratifiedKFold(n_splits=10, shuffle=True, random_state=4)
     for train_index, test_index in tqdm(skf.split(X, y)):
         X_train, X_test = X.iloc[train_index], X.iloc[test_index]
