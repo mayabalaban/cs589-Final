@@ -90,7 +90,7 @@ def print_table(title, settings, ntree_values, table):
 
 def run_experiment(dataset_name, header, data, attributes, numerical_attributes, k=10):
     #test each stopping criterion individually across ntree values
-    ntree_values = [1]
+    ntree_values = [1, 5, 10, 20, 30, 40, 50]
     settings = [(f"min_samples_split={v}", {"min_samples_split": v}) for v in [2, 5, 10, 20]]
     settings += [(f"min_gain={v}", {"min_gain": v}) for v in [0.001, 0.01]]
     settings += [(f"max_depth={v}", {"max_depth": v}) for v in [3, 5, 10]]
