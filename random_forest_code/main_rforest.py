@@ -8,6 +8,7 @@ from random_forest import train_random_forest, predict_forest
 import matplotlib.pyplot as plt
 from sklearn import datasets
 from sklearn.model_selection import train_test_split
+import statistics
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 GRAPH_DIR = BASE_DIR / "random_forest_graphs"
@@ -89,7 +90,7 @@ def print_table(title, settings, ntree_values, table):
 
 def run_experiment(dataset_name, header, data, attributes, numerical_attributes, k=10):
     #test each stopping criterion individually across ntree values
-    ntree_values = [1, 5, 10, 20, 30, 40, 50]
+    ntree_values = [1]
     settings = [(f"min_samples_split={v}", {"min_samples_split": v}) for v in [2, 5, 10, 20]]
     settings += [(f"min_gain={v}", {"min_gain": v}) for v in [0.001, 0.01]]
     settings += [(f"max_depth={v}", {"max_depth": v}) for v in [3, 5, 10]]
@@ -158,18 +159,54 @@ def load_csv(filename, label_map=None):
     return header, data, attributes, numerical_attributes
 
 
+def plot_accuracy_histogram(dataset_name, header, data, attributes, numerical_attributes, params, ntree=1, n_experiments=100, k=10):
+    #repeat k-fold CV with fresh random folds each time to get a distribution of accuracies
+    GRAPH_DIR.mkdir(exist_ok=True)
+    acc_list, f1_list = [], []
+
+    for i in range(n_experiments):
+        folds = stratified_k_fold(data, k=k) 
+        acc, f1 = cross_validate(folds, header, attributes, numerical_attributes, ntree, **params)
+        acc_list.append(acc)
+        f1_list.append(f1)
+        print(f"Experiment {i + 1}/{n_experiments}: accuracy={acc:.4f}, f1={f1:.4f}")
+
+    print(f"\n{dataset_name} (ntree={ntree}, {params})")
+    print(f"Accuracy Mean: {statistics.mean(acc_list):.4f}, Std: {statistics.stdev(acc_list):.4f}")
+    print(f"F1 Mean: {statistics.mean(f1_list):.4f}, Std: {statistics.stdev(f1_list):.4f}")
+
+    for metric_name, values in [("Accuracy", acc_list), ("F1 Score", f1_list)]:
+        plt.figure(figsize=(8, 6))
+        plt.hist(values, bins=10, rwidth=0.9)
+        plt.xlabel(metric_name)
+        plt.ylabel("Frequency")
+        plt.title(f"{metric_name} over {n_experiments} Experiments (ntree={ntree}, {params})")
+        plt.grid(axis="y")
+        filename = f"{dataset_name.replace(' ', '_')}_{metric_name.lower().replace(' ', '_')}_hist.png"
+        plt.savefig(GRAPH_DIR / filename, dpi=300, bbox_inches="tight")
+        plt.close()
+        print(f"Saved: {filename}")
+
+    return acc_list, f1_list
+
+
+
 if __name__ == "__main__":
     #Hand-Written Digits Dataset
-    from sklearn import datasets
-    digits = datasets.load_digits(return_X_y=True)
-    digits_x, digits_y = digits
-    digits_attributes = [f"pixel{i}_num" for i in range(64)]
-    digits_header = digits_attributes + ["label"]
-    digits_data = [[float(v) for v in x] + [float(y)] for x, y in zip(digits_x, digits_y)]
-    run_experiment("Digits Dataset", digits_header, digits_data, digits_attributes, set(digits_attributes))
+    # from sklearn import datasets
+    # digits = datasets.load_digits(return_X_y=True)
+    # digits_x, digits_y = digits
+    # digits_attributes = [f"pixel{i}_num" for i in range(64)]
+    # digits_header = digits_attributes + ["label"]
+    # digits_data = [[float(v) for v in x] + [float(y)] for x, y in zip(digits_x, digits_y)]
+    # run_experiment("Digits Dataset", digits_header, digits_data, digits_attributes, set(digits_attributes))
 
     #run_experiment("Parkinsons Dataset", *load_csv("parkinsons.csv"))
 
     #run_experiment("Rice Dataset", *load_csv("rice.csv", label_map={"Cammeo": 0, "Osmancik": 1}))
 
     #run_experiment("Credit Approval Dataset", *load_csv("credit_approval.csv"))
+
+    # For decision tree:
+    header, data, attributes, numerical_attributes = load_csv("credit_approval.csv")
+    plot_accuracy_histogram("Credit Approval Dataset", header, data, attributes, numerical_attributes, params={"min_gain": 0.01}, ntree=1)
